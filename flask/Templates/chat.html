@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sapphire Slay Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>Sapphire Slay Chatbot 💎</header>
+
+  <div id="chat-container">
+    <div id="messages"></div>
+    <div id="input-container">
+      <input id="input" type="text" placeholder="Type your message..." autofocus />
+      <button onclick="sendMessage()">Send</button>
+      <button onclick="resetChat()">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    const messagesDiv = document.getElementById('messages');
+    const input = document.getElementById('input');
+
+    function appendMessage(text, sender) {
+      const msg = document.createElement('div');
+      msg.classList.add('message', sender);
+      msg.innerText = text;
+      messagesDiv.appendChild(msg);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const message = input.value.trim();
+      if (!message) return;
+
+      appendMessage(message, 'user');
+      input.value = '';
+
+      const response = await fetch('/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message })
+      });
+
+      const data = await response.json();
+      appendMessage(data.reply, 'bot');
+    }
+
+    async function resetChat() {
+      await fetch('/reset');
+      messagesDiv.innerHTML = '';
+      appendMessage('Chat has been reset. How can I help you today?', 'bot');
+    }
+
+    async function showWelcome() {
+      const response = await fetch('/whoami');
+      const data = await response.json();
+      const greeting = data.name
+        ? `Welcome back, ${data.name}! 💜 How can I assist you today?`
+        : 'Welcome to Sapphire Slay Stores! ✨\nBefore we start, may I know your name?';
+      appendMessage(greeting, 'bot');
+    }
+
+    window.onload = showWelcome;
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') sendMessage();
+    });
+  </script>
+
+
+
+</body>
+</html>
+
