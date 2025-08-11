@@ -4,10 +4,10 @@ import os
 import uuid
 
 app = Flask(__name__)
-app.secret_key = "08106093208"  # Important for tracking users
+app.secret_key = ""  # Important for tracking users
 
 # ✅ Gemini setup
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "AIzaSyA_wiP_gVeHQOwr_q4X6LR2Rg5Z36mesfg")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 genai.configure(api_key=GEMINI_API_KEY)
 model = genai.GenerativeModel(model_name="gemini-2.5-flash")
 
